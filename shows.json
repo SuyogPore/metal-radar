@@ -1,0 +1,70 @@
+{
+  "updated_at": "2026-12-29T00:00:00Z",
+  "shows": [
+    {
+      "id": "van-2027-01-12-wittr",
+      "band": "Wolves In The Throne Room",
+      "date": "2027-01-12",
+      "city": "Vancouver",
+      "venue": "Rickshaw Theatre",
+      "genre": "Black Metal",
+      "tour": "With Stygian Bough & Spirit Possession",
+      "ticketStatus": "Check Venue",
+      "doors": "19:00",
+      "notes": "Verify exact date/status on the venue schedule.",
+      "tags": ["Atmospheric", "Doom"]
+    },
+    {
+      "id": "van-2027-01-15-3iob",
+      "band": "3 Inches of Blood",
+      "date": "2027-01-15",
+      "city": "Vancouver",
+      "venue": "Commodore Ballroom",
+      "genre": "Heavy Metal",
+      "tour": "With Unleash The Archers",
+      "ticketStatus": "Check Venue",
+      "doors": "19:00",
+      "notes": "Confirm support lineup and ticket availability.",
+      "tags": ["Power Metal", "Vancouver"]
+    },
+    {
+      "id": "van-2027-02-27-bib",
+      "band": "Beast In Black",
+      "date": "2027-02-27",
+      "city": "Vancouver",
+      "venue": "The Pearl",
+      "genre": "Power Metal",
+      "tour": "With Gloryhammer",
+      "ticketStatus": "Check Venue",
+      "doors": "19:00",
+      "notes": "Cross-check door time on the venue listing.",
+      "tags": ["Symphonic", "Tour"]
+    },
+    {
+      "id": "van-2027-03-13-nervosa",
+      "band": "Nervosa",
+      "date": "2027-03-13",
+      "city": "Vancouver",
+      "venue": "Rickshaw Theatre",
+      "genre": "Thrash Metal",
+      "tour": "With Castrator, Anger Within & Jisei",
+      "ticketStatus": "Check Venue",
+      "doors": "19:00",
+      "notes": "19+ show; bring two pieces of physical ID.",
+      "tags": ["Death Metal", "Club"]
+    },
+    {
+      "id": "van-2027-04-15-meshuggah",
+      "band": "Meshuggah",
+      "date": "2027-04-15",
+      "city": "Vancouver",
+      "venue": "PNE Forum",
+      "genre": "Progressive Metal",
+      "tour": "With Testament & Blood Incantation",
+      "ticketStatus": "Check Venue",
+      "doors": "18:30",
+      "notes": "Verify final routing and on-sale details.",
+      "tags": ["Thrash Metal", "Death Metal"]
+    }
+  ]
+}
