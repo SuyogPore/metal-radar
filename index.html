@@ -66,7 +66,7 @@
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 0.92rem;
-      flex: 1 1 180px;
+      flex: 1 1 170px;
     }
 
     .list {
@@ -117,11 +117,19 @@
       font-size: 0.85rem;
     }
 
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
     .tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
     }
 
     .tag {
@@ -131,6 +139,22 @@
       padding: 3px 9px;
       border-radius: 999px;
       font-weight: 600;
+    }
+
+    .ics-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ics-btn:hover {
+      border-color: var(--accent);
+      color: #fda4af;
     }
 
     .empty {
@@ -151,6 +175,9 @@
 
     <div class="controls">
       <input id="search" type="search" placeholder="Search band, venue, or tag..." />
+      <select id="venueFilter">
+        <option value="">All venues</option>
+      </select>
       <select id="genreFilter">
         <option value="">All genres</option>
       </select>
@@ -230,26 +257,85 @@
 
     const listEl = document.getElementById("showsList");
     const searchEl = document.getElementById("search");
+    const venueEl = document.getElementById("venueFilter");
     const genreEl = document.getElementById("genreFilter");
 
-    // Populate genre dropdown
-    [...new Set(SHOWS.map(s => s.genre))].sort().forEach(genre => {
-      const opt = document.createElement("option");
-      opt.value = genre;
-      opt.textContent = genre;
-      genreEl.appendChild(opt);
-    });
+    function fillSelect(selectEl, values) {
+      [...new Set(values)].sort().forEach(val => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = val;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    fillSelect(venueEl, SHOWS.map(s => s.venue));
+    fillSelect(genreEl, SHOWS.map(s => s.genre));
 
     function formatDate(iso) {
       const d = new Date(iso + "T12:00:00");
       return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     }
 
+    function escapeIcs(text) {
+      return String(text || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/\n/g, "\\n");
+    }
+
+    function toIcsStamp(isoDate, doorsTime, addHours = 0) {
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const [hh, mm] = (doorsTime || "19:00").split(":").map(Number);
+      const dt = new Date(y, m - 1, d, hh + addHours, mm || 0, 0);
+      const pad = n => String(n).padStart(2, "0");
+      return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+    }
+
+    function downloadIcs(showId) {
+      const s = SHOWS.find(item => item.id === showId);
+      if (!s) return;
+
+      const dtStart = toIcsStamp(s.date, s.doors, 0);
+      const dtEnd = toIcsStamp(s.date, s.doors, 3);
+      const summary = escapeIcs(`${s.band} — ${s.venue}`);
+      const location = escapeIcs(`${s.venue}, ${s.city}`);
+      const description = escapeIcs(`${s.genre} | ${s.tour} | Doors ${s.doors} | ${s.notes}`);
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Metal Radar//Vancouver//EN",
+        "BEGIN:VEVENT",
+        `UID:${s.id}@metal-radar`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `SUMMARY:${summary}`,
+        `LOCATION:${location}`,
+        `DESCRIPTION:${description}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${s.id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function render() {
       const q = searchEl.value.trim().toLowerCase();
+      const selectedVenue = venueEl.value;
       const selectedGenre = genreEl.value;
 
       const filtered = SHOWS
+        .filter(s => !selectedVenue || s.venue === selectedVenue)
         .filter(s => !selectedGenre || s.genre === selectedGenre)
         .filter(s => {
           if (!q) return true;
@@ -272,15 +358,19 @@
           <div class="meta">${s.venue} &bull; ${s.city} &bull; Doors ${s.doors} &bull; ${s.ticketStatus}</div>
           <div class="tour">${s.tour}</div>
           <div class="notes">${s.notes}</div>
-          <div class="tags">
-            <span class="tag">${s.genre}</span>
-            ${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join("")}
+          <div class="card-footer">
+            <div class="tags">
+              <span class="tag">${s.genre}</span>
+              ${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join("")}
+            </div>
+            <button class="ics-btn" type="button" onclick="downloadIcs('${s.id}')">+ Export .ics</button>
           </div>
         </article>
       `).join("");
     }
 
     searchEl.addEventListener("input", render);
+    venueEl.addEventListener("change", render);
     genreEl.addEventListener("change", render);
     render();
   </script>
