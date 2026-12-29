@@ -1,1296 +1,287 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>METAL RADAR — Social-Media-Free Live Metal Tracker</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            obsidian: '#0b0b0d',
-            charcoal: '#121216',
-            ash: '#1a1a20',
-            crimson: '#dc2626',
-            blood: '#991b1b',
-            amberforge: '#f59e0b',
-          }
-        }
-      }
-    };
-  </script>
+  <title>Metal Radar — Vancouver</title>
   <style>
-    /* Subtle underground zine grain & scrollbar polish */
+    :root {
+      --bg: #0c0c0f;
+      --card: #16161c;
+      --border: #2a2a35;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background-color: #0b0b0d;
-      color: #f4f4f5;
-      background-image:
-        radial-gradient(circle at 12% 0%, rgba(220, 38, 38, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.05) 0%, transparent 35%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 16px 48px;
+      line-height: 1.5;
     }
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
     }
-    ::-webkit-scrollbar-track {
-      background: #0b0b0d;
+
+    header {
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #27272a;
-      border-radius: 9999px;
+
+    header h1 {
+      font-size: 1.65rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #dc2626;
+
+    header h1 span {
+      color: var(--accent);
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input[type="search"], select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      flex: 1 1 180px;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .band {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .date {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .tour {
+      margin-top: 6px;
+      font-size: 0.92rem;
+    }
+
+    .notes {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tag {
+      background: var(--accent-soft);
+      color: #fda4af;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
     }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased selection:bg-crimson/30 selection:text-white">
-  <!-- App Shell -->
-  <div class="mx-auto max-w-7xl px-4 pb-20 pt-5 sm:px-6 lg:px-8">
-
-    <!-- Top Header Bar -->
-    <header class="mb-6 flex flex-col gap-4 border-b border-zinc-800/90 pb-5 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-crimson/50 bg-crimson/15 text-crimson shadow-[0_0_20px_rgba(220,38,38,0.2)]">
-              <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path>
-              </svg>
-            </span>
-            <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              METAL <span class="text-crimson">RADAR</span>
-            </h1>
-            <span class="hidden rounded-md border border-zinc-700/80 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-widest text-zinc-400 sm:inline-block">
-              Zero-Algo v1.0
-            </span>
-          </div>
-          <p class="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-zinc-400">
-            <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-            Sourced directly from independent venue calendars &amp; Concerts-Metal — no Facebook or Instagram.
-          </p>
-        </div>
-
-        <!-- Mobile Alerts Trigger -->
-        <button
-          id="openAlertsBtnMobile"
-          class="inline-flex items-center gap-2 rounded-xl border border-zinc-700/80 bg-charcoal px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-amberforge/60 hover:text-amberforge lg:hidden"
-        >
-          <svg class="h-4 w-4 text-amberforge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-          Alerts
-          <span id="alertsCountBadgeMobile" class="rounded-full bg-amberforge/20 px-1.5 py-0.5 font-mono text-[10px] text-amberforge">0</span>
-        </button>
-      </div>
-
-      <!-- Desktop Header Controls: Location & Alerts -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center gap-2 rounded-xl border border-zinc-800 bg-charcoal px-3 py-2">
-          <svg class="h-4 w-4 text-crimson" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          <label for="citySelect" class="sr-only">Location</label>
-          <select id="citySelect" class="bg-transparent pr-1 text-sm font-semibold text-white outline-none">
-            <option value="Vancouver" class="bg-charcoal text-white">Vancouver, BC</option>
-            <option value="Seattle" class="bg-charcoal text-white">Seattle, WA</option>
-            <option value="Portland" class="bg-charcoal text-white">Portland, OR</option>
-            <option value="Tokyo" class="bg-charcoal text-white">Tokyo, JP</option>
-            <option value="London" class="bg-charcoal text-white">London, UK</option>
-            <option value="All" class="bg-charcoal text-white">All Cities (Global)</option>
-          </select>
-        </div>
-
-        <button
-          id="openAlertsBtn"
-          class="hidden items-center gap-2 rounded-xl border border-zinc-700/80 bg-charcoal px-3.5 py-2 text-sm font-semibold text-zinc-100 transition hover:border-amberforge/70 hover:bg-ash lg:inline-flex"
-        >
-          <svg class="h-4 w-4 text-amberforge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-          Band Alerts
-          <span id="alertsCountBadge" class="rounded-full bg-amberforge/20 px-2 py-0.5 font-mono text-xs text-amberforge">0</span>
-        </button>
-
-        <button
-          id="exportAllSavedBtn"
-          class="inline-flex items-center gap-2 rounded-xl border border-crimson/50 bg-crimson/15 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-crimson hover:shadow-[0_0_20px_rgba(220,38,38,0.3)] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          Export Saved (.ics)
-        </button>
-      </div>
+<body>
+  <div class="container">
+    <header>
+      <h1>Metal <span>Radar</span></h1>
+      <p class="subtitle">Vancouver live metal calendar &bull; Early 2027</p>
     </header>
 
-    <!-- Location Quick Pills -->
-    <div id="cityPills" class="no-scrollbar mb-5 flex items-center gap-2 overflow-x-auto pb-1">
-      <!-- Populated by JS -->
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search band, venue, or tag..." />
+      <select id="genreFilter">
+        <option value="">All genres</option>
+      </select>
     </div>
 
-    <!-- Primary Navigation Tabs + View Toggle -->
-    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="inline-flex w-full rounded-xl border border-zinc-800 bg-charcoal p-1 sm:w-auto">
-        <button data-tab="feed" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition sm:flex-none">
-          Upcoming Feed <span id="feedTabCount" class="ml-1.5 font-mono text-xs opacity-70">0</span>
-        </button>
-        <button data-tab="saved" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition sm:flex-none">
-          Saved Watchlist <span id="savedTabCount" class="ml-1.5 font-mono text-xs opacity-70">0</span>
-        </button>
-      </div>
-
-      <div class="flex items-center justify-between gap-3 sm:justify-end">
-        <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-400 hover:text-zinc-200">
-          <input id="alertsOnlyToggle" type="checkbox" class="h-4 w-4 rounded border-zinc-700 bg-zinc-900 accent-amberforge" />
-          Alert matches only
-        </label>
-
-        <div class="inline-flex rounded-xl border border-zinc-800 bg-charcoal p-1">
-          <button data-view="cards" class="view-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition">
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7"></rect>
-              <rect x="14" y="3" width="7" height="7"></rect>
-              <rect x="14" y="14" width="7" height="7"></rect>
-              <rect x="3" y="14" width="7" height="7"></rect>
-            </svg>
-            Cards
-          </button>
-          <button data-view="timeline" class="view-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition">
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="8" y1="6" x2="21" y2="6"></line>
-              <line x1="8" y1="12" x2="21" y2="12"></line>
-              <line x1="8" y1="18" x2="21" y2="18"></line>
-              <circle cx="4" cy="6" r="1"></circle>
-              <circle cx="4" cy="12" r="1"></circle>
-              <circle cx="4" cy="18" r="1"></circle>
-            </svg>
-            Timeline
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Search & Filters Panel -->
-    <section class="mb-6 rounded-2xl border border-zinc-800/90 bg-charcoal/80 p-4 backdrop-blur">
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
-        <!-- Search Input -->
-        <div class="relative md:col-span-6 lg:col-span-7">
-          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Search band, tour name, or venue..."
-            class="w-full rounded-xl border border-zinc-800 bg-obsidian py-2.5 pl-10 pr-9 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-crimson/70"
-          />
-          <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white" title="Clear search">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
-        <!-- Venue Filter Dropdown -->
-        <div class="md:col-span-4 lg:col-span-3">
-          <select id="venueSelect" class="w-full rounded-xl border border-zinc-800 bg-obsidian px-3.5 py-2.5 text-sm text-zinc-200 outline-none transition focus:border-crimson/70">
-            <option value="All">All Venues</option>
-          </select>
-        </div>
-
-        <!-- Reset Button -->
-        <div class="md:col-span-2">
-          <button id="resetFiltersBtn" class="w-full rounded-xl border border-zinc-800 bg-ash px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-300 transition hover:border-zinc-600 hover:text-white">
-            Reset
-          </button>
-        </div>
-      </div>
-
-      <!-- Subgenre Filter Chips -->
-      <div class="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="genreChips">
-        <!-- Populated by JS -->
-      </div>
-    </section>
-
-    <!-- Results Summary -->
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-xs text-zinc-400">
-      <div id="resultsSummary">Loading shows...</div>
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-1.5">
-          <span class="h-2 w-2 rounded-full bg-crimson"></span> New
-        </span>
-        <span class="inline-flex items-center gap-1.5">
-          <span class="h-2 w-2 rounded-full bg-amberforge"></span> Alert Match
-        </span>
-      </div>
-    </div>
-
-    <!-- Main Concerts Container -->
-    <main id="concertsContainer"></main>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden rounded-2xl border border-dashed border-zinc-800 bg-charcoal/50 px-6 py-16 text-center">
-      <p class="font-mono text-sm uppercase tracking-widest text-zinc-500">No signal on the radar</p>
-      <p class="mt-2 text-sm text-zinc-400">No upcoming shows match your current city, venue, subgenre, or search filters.</p>
-      <button id="emptyResetBtn" class="mt-5 rounded-xl border border-crimson/60 bg-crimson/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-crimson">
-        Clear All Filters
-      </button>
-    </div>
-
-    <!-- Footer -->
-    <footer class="mt-12 border-t border-zinc-800/80 pt-6 text-center font-mono text-[11px] text-zinc-500">
-      METAL RADAR — Independent gig tracking prototype. Sample 2027 dates compiled from independent venue calendars &amp; Concerts-Metal style feeds.
-      Zero ads. Zero tracking pixels. Zero Meta.
-    </footer>
-  </div>
-
-  <!-- Band & Subgenre Alerts Drawer / Modal -->
-  <div id="alertsModal" class="fixed inset-0 z-50 hidden">
-    <div id="alertsBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-    <aside class="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-zinc-800 bg-charcoal shadow-2xl">
-      <div class="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
-        <div>
-          <h2 class="text-lg font-bold text-white">Band &amp; Subgenre Alerts</h2>
-          <p class="font-mono text-[11px] text-zinc-400">Auto-highlights matching shows across all cities</p>
-        </div>
-        <button id="closeAlertsBtn" class="rounded-lg border border-zinc-700 p-1.5 text-zinc-400 transition hover:text-white">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto px-5 py-5 space-y-6">
-        <!-- Add Band Alert -->
-        <div>
-          <h3 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-300">Favorite Bands</h3>
-          <form id="addBandForm" class="flex gap-2">
-            <input
-              id="newBandInput"
-              type="text"
-              placeholder="e.g. Meshuggah, Blood Incantation..."
-              class="flex-1 rounded-xl border border-zinc-800 bg-obsidian px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none focus:border-amberforge/70"
-            />
-            <button type="submit" class="rounded-xl bg-amberforge px-4 py-2 text-sm font-bold text-black transition hover:bg-amber-400">
-              Add
-            </button>
-          </form>
-          <div id="bandAlertsList" class="mt-3 flex flex-wrap gap-2">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Toggle Subgenre Alerts -->
-        <div>
-          <h3 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-300">Subgenre Alerts</h3>
-          <p class="mb-3 text-xs text-zinc-500">Toggle any subgenre to automatically highlight matching concerts with an amber marker.</p>
-          <div id="subgenreAlertsList" class="grid grid-cols-2 gap-2">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </div>
-
-      <div class="border-t border-zinc-800 px-5 py-4 flex items-center justify-between text-xs text-zinc-400">
-        <span>Saved locally in your browser</span>
-        <button id="doneAlertsBtn" class="rounded-lg border border-zinc-700 bg-ash px-4 py-2 font-semibold text-white hover:bg-zinc-700">
-          Done
-        </button>
-      </div>
-    </aside>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300">
-    <div id="toastInner" class="rounded-xl border border-zinc-700 bg-zinc-900/95 px-4 py-2.5 font-mono text-xs text-white shadow-2xl">
-      Updated
-    </div>
+    <div id="showsList" class="list"></div>
   </div>
 
   <script>
-    // =========================================================================
-    // DATA: Upcoming 2027 Metal Shows Across 5 Global Cities
-    // =========================================================================
-    const CITIES = ['Vancouver', 'Seattle', 'Portland', 'Tokyo', 'London', 'All'];
-    const SUBGENRES = ['All', 'Black Metal', 'Doom/Sludge', 'Death Metal', 'Thrash', 'Power Metal', 'Prog', 'Post-Metal'];
-
-    const SHOWS_DATA = [
-      // VANCOUVER
+    const SHOWS = [
       {
-    id: 'van-2027-01-12-wittr',
-    band: 'Wolves In The Throne Room',
-    date: '2027-01-12',
-    city: 'Vancouver',
-    venue: 'Rickshaw Theatre',
-    genre: 'Black Metal',
-    tour: 'With Stygian Bough & Spirit Possession',
-    ticketStatus: 'Check Venue',
-    doors: '19:00',
-    notes: 'Verify exact date/status on the venue schedule.',
-    tags: ['Atmospheric', 'Doom']
-  },
-  {
-    id: 'van-2027-01-15-3iob',
-    band: '3 Inches of Blood',
-    date: '2027-01-15',
-    city: 'Vancouver',
-    venue: 'Commodore Ballroom',
-    genre: 'Heavy Metal',
-    tour: 'With Unleash The Archers',
-    ticketStatus: 'Check Venue',
-    doors: '19:00',
-    notes: 'Confirm support lineup and ticket availability.',
-    tags: ['Power Metal', 'Vancouver']
-  },
-  {
-    id: 'van-2027-02-27-bib',
-    band: 'Beast In Black',
-    date: '2027-02-27',
-    city: 'Vancouver',
-    venue: 'The Pearl',
-    genre: 'Power Metal',
-    tour: 'With Gloryhammer',
-    ticketStatus: 'Check Venue',
-    doors: '19:00',
-    notes: 'Cross-check door time on the venue listing.',
-    tags: ['Symphonic', 'Tour']
-  },
-  {
-    id: 'van-2027-03-13-nervosa',
-    band: 'Nervosa',
-    date: '2027-03-13',
-    city: 'Vancouver',
-    venue: 'Rickshaw Theatre',
-    genre: 'Thrash Metal',
-    tour: 'With Castrator, Anger Within & Jisei',
-    ticketStatus: 'Check Venue',
-    doors: '19:00',
-    notes: '19+ show; bring two pieces of physical ID.',
-    tags: ['Death Metal', 'Club']
-  },
-  {
-    id: 'van-2027-04-15-meshuggah',
-    band: 'Meshuggah',
-    date: '2027-04-15',
-    city: 'Vancouver',
-    venue: 'PNE Forum',
-    genre: 'Progressive Metal',
-    tour: 'With Testament & Blood Incantation',
-    ticketStatus: 'Check Venue',
-    doors: '18:30',
-    notes: 'Verify final routing and on-sale details.',
-    tags: ['Thrash Metal', 'Death Metal']
-  },
-
-      // SEATTLE
-      {
-        id: 'sea-2027-01',
-        date: '2027-01-13',
-        doors: '19:30',
-        headliner: 'Wolves In The Throne Room',
-        support: 'Full of Hell, Wayfarer',
-        tour: 'Primordial Winter Tour 2027',
-        venue: 'El Corazón',
-        city: 'Seattle',
-        country: 'US',
-        subgenres: ['Black Metal', 'Doom/Sludge'],
-        isNew: true,
-        ticketStatus: 'On Sale',
-        ticketUrl: '#ticket-placeholder-elcorazon'
+        id: "van-2027-01-12-wittr",
+        band: "Wolves In The Throne Room",
+        date: "2027-01-12",
+        city: "Vancouver",
+        venue: "Rickshaw Theatre",
+        genre: "Black Metal",
+        tour: "With Stygian Bough & Spirit Possession",
+        ticketStatus: "Check Venue",
+        doors: "19:00",
+        notes: "Verify exact date/status on the venue schedule.",
+        tags: ["Atmospheric", "Doom"]
       },
       {
-        id: 'sea-2027-02',
-        date: '2027-02-06',
-        doors: '20:00',
-        headliner: 'YOB',
-        support: 'Bell Witch, Aerial Ruin',
-        tour: 'Pacific Northwest Doom Gathering',
-        venue: 'The Crocodile',
-        city: 'Seattle',
-        country: 'US',
-        subgenres: ['Doom/Sludge', 'Post-Metal'],
-        isNew: false,
-        ticketStatus: 'Sold Out',
-        ticketUrl: '#ticket-placeholder-crocodile'
+        id: "van-2027-01-15-3iob",
+        band: "3 Inches of Blood",
+        date: "2027-01-15",
+        city: "Vancouver",
+        venue: "Commodore Ballroom",
+        genre: "Heavy Metal",
+        tour: "With Unleash The Archers",
+        ticketStatus: "Check Venue",
+        doors: "19:00",
+        notes: "Confirm support lineup and ticket availability.",
+        tags: ["Power Metal", "Vancouver"]
       },
       {
-        id: 'sea-2027-03',
-        date: '2027-03-01',
-        doors: '19:00',
-        headliner: 'Beast In Black / Gloryhammer',
-        support: 'Brothers of Metal',
-        tour: 'Power Overdrive North America',
-        venue: 'Neptune Theatre',
-        city: 'Seattle',
-        country: 'US',
-        subgenres: ['Power Metal'],
-        isNew: false,
-        ticketStatus: 'On Sale',
-        ticketUrl: '#ticket-placeholder-neptune'
+        id: "van-2027-02-27-bib",
+        band: "Beast In Black",
+        date: "2027-02-27",
+        city: "Vancouver",
+        venue: "The Pearl",
+        genre: "Power Metal",
+        tour: "With Gloryhammer",
+        ticketStatus: "Check Venue",
+        doors: "19:00",
+        notes: "Cross-check door time on the venue listing.",
+        tags: ["Symphonic", "Tour"]
       },
       {
-        id: 'sea-2027-04',
-        date: '2027-04-19',
-        doors: '17:30',
-        headliner: 'Meshuggah / Testament / Blood Incantation',
-        support: 'Gatecreeper',
-        tour: 'Cosmic Obliteration Tour 2027',
-        venue: 'Showbox SoDo',
-        city: 'Seattle',
-        country: 'US',
-        subgenres: ['Prog', 'Thrash', 'Death Metal'],
-        isNew: true,
-        ticketStatus: 'Low Tickets',
-        ticketUrl: '#ticket-placeholder-sodo'
-      },
-
-      // PORTLAND
-      {
-        id: 'pdx-2027-01',
-        date: '2027-01-15',
-        doors: '19:00',
-        headliner: 'Agalloch (Reunion Set)',
-        support: 'Uada, Panopticon',
-        tour: 'Ashes of Cascadia',
-        venue: 'Roseland Theater',
-        city: 'Portland',
-        country: 'US',
-        subgenres: ['Black Metal', 'Post-Metal'],
-        isNew: true,
-        ticketStatus: 'Low Tickets',
-        ticketUrl: '#ticket-placeholder-roseland'
+        id: "van-2027-03-13-nervosa",
+        band: "Nervosa",
+        date: "2027-03-13",
+        city: "Vancouver",
+        venue: "Rickshaw Theatre",
+        genre: "Thrash Metal",
+        tour: "With Castrator, Anger Within & Jisei",
+        ticketStatus: "Check Venue",
+        doors: "19:00",
+        notes: "19+ show; bring two pieces of physical ID.",
+        tags: ["Death Metal", "Club"]
       },
       {
-        id: 'pdx-2027-02',
-        date: '2027-02-19',
-        doors: '19:30',
-        headliner: 'Municipal Waste',
-        support: 'Ghoul, Enforced',
-        tour: 'Toxic Waltz 2027',
-        venue: 'Hawthorne Theatre',
-        city: 'Portland',
-        country: 'US',
-        subgenres: ['Thrash'],
-        isNew: false,
-        ticketStatus: 'On Sale',
-        ticketUrl: '#ticket-placeholder-hawthorne'
-      },
-      {
-        id: 'pdx-2027-03',
-        date: '2027-03-22',
-        doors: '20:00',
-        headliner: 'Mizmor & Thou',
-        support: 'Drowse',
-        tour: 'Collaborative Ruin Tour',
-        venue: 'Star Theater',
-        city: 'Portland',
-        country: 'US',
-        subgenres: ['Doom/Sludge', 'Black Metal'],
-        isNew: true,
-        ticketStatus: 'On Sale',
-        ticketUrl: '#ticket-placeholder-startheater'
-      },
-
-      // TOKYO
-      {
-        id: 'tyo-2027-01',
-        date: '2027-02-11',
-        doors: '18:00',
-        headliner: 'Sigh',
-        support: 'Coffins, Kruelty',
-        tour: 'Shibuya Extreme Fest 2027',
-        venue: 'Shibuya O-East',
-        city: 'Tokyo',
-        country: 'JP',
-        subgenres: ['Black Metal', 'Death Metal'],
-        isNew: true,
-        ticketStatus: 'On Sale',
-        ticketUrl: '#ticket-placeholder-oeast'
-      },
-      {
-        id: 'tyo-2027-02',
-        date: '2027-03-07',
-        doors: '18:30',
-        headliner: 'Boris',
-        support: 'Church of Misery',
-        tour: 'Heavy Rocks Overdrive',
-        venue: 'Shindaita Fever',
-        city: 'Tokyo',
-        country: 'JP',
-        subgenres: ['Doom/Sludge', 'Post-Metal'],
-        isNew: false,
-        ticketStatus: 'Low Tickets',
-        ticketUrl: '#ticket-placeholder-fever'
-      },
-      {
-        id: 'tyo-2027-03',
-        date: '2027-04-04',
-        doors: '17:30',
-        headliner: 'Loudness / Lovebites',
-        support: 'Galneryus',
-        tour: 'Thunder in the East 2027',
-        venue: 'Zepp Shinjuku',
-        city: 'Tokyo',
-        country: 'JP',
-        subgenres: ['Power Metal', 'Thrash'],
-        isNew: true,
-        ticketStatus: 'On Sale',
-        ticketUrl: '#ticket-placeholder-zepp'
-      },
-
-      // LONDON
-      {
-        id: 'lon-2027-01',
-        date: '2027-01-30',
-        doors: '18:30',
-        headliner: 'Conan',
-        support: 'Green Lung, Slomatics',
-        tour: 'Caveman Battle Doom UK',
-        venue: 'Electric Ballroom',
-        city: 'London',
-        country: 'UK',
-        subgenres: ['Doom/Sludge'],
-        isNew: true,
-        ticketStatus: 'On Sale',
-        ticketUrl: '#ticket-placeholder-ballroom'
-      },
-      {
-        id: 'lon-2027-02',
-        date: '2027-02-21',
-        doors: '19:00',
-        headliner: 'Cult of Luna',
-        support: 'Russian Circles',
-        tour: 'Nordic Weight Tour 2027',
-        venue: 'O2 Forum Kentish Town',
-        city: 'London',
-        country: 'UK',
-        subgenres: ['Post-Metal', 'Prog'],
-        isNew: false,
-        ticketStatus: 'Low Tickets',
-        ticketUrl: '#ticket-placeholder-forum'
-      },
-      {
-        id: 'lon-2027-03',
-        date: '2027-03-19',
-        doors: '18:30',
-        headliner: 'Carcass',
-        support: 'Tomb Mold, 200 Stab Wounds',
-        tour: 'Surgical Steel Revisited',
-        venue: 'The Underworld Camden',
-        city: 'London',
-        country: 'UK',
-        subgenres: ['Death Metal', 'Thrash'],
-        isNew: true,
-        ticketStatus: 'Sold Out',
-        ticketUrl: '#ticket-placeholder-underworld'
+        id: "van-2027-04-15-meshuggah",
+        band: "Meshuggah",
+        date: "2027-04-15",
+        city: "Vancouver",
+        venue: "PNE Forum",
+        genre: "Progressive Metal",
+        tour: "With Testament & Blood Incantation",
+        ticketStatus: "Check Venue",
+        doors: "18:30",
+        notes: "Verify final routing and on-sale details.",
+        tags: ["Thrash Metal", "Death Metal"]
       }
     ];
 
-    // =========================================================================
-    // STATE (Persisted in localStorage)
-    // =========================================================================
-    const STORAGE_KEY = 'metal_radar_state_v1';
+    const listEl = document.getElementById("showsList");
+    const searchEl = document.getElementById("search");
+    const genreEl = document.getElementById("genreFilter");
 
-    function loadPersistedState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {
-        console.warn('Could not read saved state:', e);
-      }
-      return {
-        savedIds: ['van-2027-01', 'van-2027-05'],
-        alertBands: ['Wolves In The Throne Room', 'Blood Incantation', 'YOB'],
-        alertSubgenres: ['Black Metal', 'Doom/Sludge']
-      };
-    }
+    // Populate genre dropdown
+    [...new Set(SHOWS.map(s => s.genre))].sort().forEach(genre => {
+      const opt = document.createElement("option");
+      opt.value = genre;
+      opt.textContent = genre;
+      genreEl.appendChild(opt);
+    });
 
-    const persisted = loadPersistedState();
-
-    const state = {
-      city: 'Vancouver',
-      genre: 'All',
-      venue: 'All',
-      search: '',
-      tab: 'feed',         // 'feed' | 'saved'
-      view: 'cards',       // 'cards' | 'timeline'
-      alertsOnly: false,
-      savedIds: new Set(persisted.savedIds || []),
-      alertBands: persisted.alertBands || [],
-      alertSubgenres: new Set(persisted.alertSubgenres || [])
-    };
-
-    function savePersistedState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          savedIds: Array.from(state.savedIds),
-          alertBands: state.alertBands,
-          alertSubgenres: Array.from(state.alertSubgenres)
-        }));
-      } catch (e) {
-        console.warn('Could not save state:', e);
-      }
-    }
-
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
-    function formatDateParts(isoDate) {
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d));
-      return {
-        month: dt.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase(),
-        day: String(d).padStart(2, '0'),
-        weekday: dt.toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase(),
-        year: y,
-        monthYear: dt.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-      };
-    }
-
-    function getAlertReasons(show) {
-      const reasons = [];
-      const haystack = `${show.headliner} ${show.support}`.toLowerCase();
-      for (const band of state.alertBands) {
-        if (band && haystack.includes(band.toLowerCase())) {
-          reasons.push(`Band: ${band}`);
-        }
-      }
-      for (const g of show.subgenres) {
-        if (state.alertSubgenres.has(g)) {
-          reasons.push(g);
-        }
-      }
-      return reasons;
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      const inner = document.getElementById('toastInner');
-      inner.textContent = message;
-      toast.classList.remove('opacity-0', 'translate-y-4');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-4');
-      }, 2400);
-    }
-
-    // Generate valid RFC 5545 .ics content for one or many shows
-    function escapeIcsText(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-    }
-
-    function downloadIcs(shows, filename) {
-      if (!shows.length) {
-        showToast('No shows to export.');
-        return;
-      }
-      const lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//METAL RADAR//Concert Tracker//EN',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH'
-      ];
-
-      shows.forEach(s => {
-        const yyyymmdd = s.date.replace(/-/g, '');
-        const dt = new Date(`${s.date}T00:00:00Z`);
-        dt.setUTCDate(dt.getUTCDate() + 1);
-        const endDate = dt.toISOString().slice(0, 10).replace(/-/g, '');
-
-        lines.push(
-          'BEGIN:VEVENT',
-          `UID:${s.id}@metalradar.local`,
-          `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
-          `DTSTART;VALUE=DATE:${yyyymmdd}`,
-          `DTEND;VALUE=DATE:${endDate}`,
-          `SUMMARY:${escapeIcsText(`[METAL] ${s.headliner}`)}`,
-          `LOCATION:${escapeIcsText(`${s.venue}, ${s.city} (${s.country})`)}`,
-          `DESCRIPTION:${escapeIcsText(`Support: ${s.support} | Tour: ${s.tour} | Doors: ${s.doors} | Subgenres: ${s.subgenres.join(', ')}`)}`,
-          'END:VEVENT'
-        );
-      });
-
-      lines.push('END:VCALENDAR');
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${shows.length} show${shows.length > 1 ? 's' : ''} to ${filename}`);
-    }
-
-    // =========================================================================
-    // FILTERING
-    // =========================================================================
-    function getFilteredShows() {
-      const q = state.search.trim().toLowerCase();
-      return SHOWS_DATA
-        .filter(show => {
-          if (state.tab === 'saved' && !state.savedIds.has(show.id)) return false;
-          if (state.city !== 'All' && show.city !== state.city) return false;
-          if (state.genre !== 'All' && !show.subgenres.includes(state.genre)) return false;
-          if (state.venue !== 'All' && show.venue !== state.venue) return false;
-          if (state.alertsOnly && getAlertReasons(show).length === 0) return false;
-          if (q) {
-            const hay = `${show.headliner} ${show.support} ${show.tour} ${show.venue} ${show.city} ${show.subgenres.join(' ')}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => a.date.localeCompare(b.date));
-    }
-
-    // =========================================================================
-    // RENDERING
-    // =========================================================================
-    function renderCityPills() {
-      const container = document.getElementById('cityPills');
-      container.innerHTML = CITIES.map(city => {
-        const active = state.city === city;
-        const count = city === 'All'
-          ? SHOWS_DATA.length
-          : SHOWS_DATA.filter(s => s.city === city).length;
-        return `
-          <button
-            data-city="${city}"
-            class="city-pill shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-              active
-                ? 'border-crimson bg-crimson/20 text-white shadow-[0_0_15px_rgba(220,38,38,0.2)]'
-                : 'border-zinc-800 bg-charcoal text-zinc-400 hover:border-zinc-600 hover:text-zinc-200'
-            }"
-          >
-            ${city === 'All' ? 'All Cities' : city}
-            <span class="ml-1.5 font-mono text-[10px] opacity-70">${count}</span>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('citySelect').value = state.city;
-    }
-
-    function renderVenueDropdown() {
-      const select = document.getElementById('venueSelect');
-      const venuesInCity = Array.from(new Set(
-        SHOWS_DATA
-          .filter(s => state.city === 'All' || s.city === state.city)
-          .map(s => s.venue)
-      )).sort();
-
-      if (state.venue !== 'All' && !venuesInCity.includes(state.venue)) {
-        state.venue = 'All';
-      }
-
-      select.innerHTML = `<option value="All">All Venues (${venuesInCity.length})</option>` +
-        venuesInCity.map(v => `<option value="${v}">${v}</option>`).join('');
-      select.value = state.venue;
-    }
-
-    function renderGenreChips() {
-      const container = document.getElementById('genreChips');
-      container.innerHTML = SUBGENRES.map(g => {
-        const active = state.genre === g;
-        const alerted = g !== 'All' && state.alertSubgenres.has(g);
-        return `
-          <button
-            data-genre="${g}"
-            class="genre-chip shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-              active
-                ? 'border-white bg-white text-black'
-                : 'border-zinc-800 bg-obsidian text-zinc-300 hover:border-zinc-600 hover:text-white'
-            }"
-          >
-            ${alerted ? '<span class="h-1.5 w-1.5 rounded-full bg-amberforge"></span>' : ''}
-            ${g}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function ticketBadgeHtml(status) {
-      if (status === 'Sold Out') {
-        return `<span class="rounded-md border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Sold Out</span>`;
-      }
-      if (status === 'Low Tickets') {
-        return `<span class="rounded-md border border-amberforge/40 bg-amberforge/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amberforge">Low Tickets</span>`;
-      }
-      return `<span class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-400">On Sale</span>`;
-    }
-
-    function renderCardView(shows) {
-      return `
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          ${shows.map(show => {
-            const d = formatDateParts(show.date);
-            const isSaved = state.savedIds.has(show.id);
-            const alerts = getAlertReasons(show);
-            const hasAlert = alerts.length > 0;
-
-            return `
-              <article class="group relative flex flex-col justify-between rounded-2xl border bg-charcoal p-4 transition sm:p-5 ${
-                hasAlert
-                  ? 'border-amberforge/45 shadow-[0_0_24px_rgba(245,158,11,0.06)] hover:border-amberforge/80'
-                  : 'border-zinc-800/90 hover:border-zinc-600'
-              }">
-                <div>
-                  <div class="flex items-start gap-4">
-                    <!-- Date Badge -->
-                    <div class="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl border border-zinc-700/80 bg-obsidian text-center">
-                      <span class="font-mono text-[10px] font-bold tracking-widest text-crimson">${d.month}</span>
-                      <span class="text-xl font-extrabold leading-none text-white">${d.day}</span>
-                      <span class="mt-0.5 font-mono text-[9px] text-zinc-500">${d.weekday}</span>
-                    </div>
-
-                    <!-- Main Info -->
-                    <div class="min-w-0 flex-1">
-                      <div class="mb-1.5 flex flex-wrap items-center gap-1.5">
-                        ${show.isNew ? '<span class="rounded-md bg-crimson px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">NEW</span>' : ''}
-                        ${hasAlert ? `<span class="rounded-md border border-amberforge/50 bg-amberforge/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amberforge">Alert Match</span>` : ''}
-                        ${ticketBadgeHtml(show.ticketStatus)}
-                      </div>
-
-                      <h3 class="text-base font-extrabold leading-snug text-white sm:text-lg">${show.headliner}</h3>
-                      <p class="mt-0.5 text-xs text-zinc-400">
-                        <span class="font-semibold text-zinc-300">w/</span> ${show.support}
-                      </p>
-                      <p class="mt-1 font-mono text-[11px] text-zinc-500">${show.tour}</p>
-                    </div>
-
-                    <!-- Star / Watchlist Toggle -->
-                    <button
-                      data-toggle-save="${show.id}"
-                      title="${isSaved ? 'Remove from Watchlist' : 'Save to Watchlist'}"
-                      class="save-btn shrink-0 rounded-xl border p-2 transition ${
-                        isSaved
-                          ? 'border-crimson/60 bg-crimson/20 text-crimson'
-                          : 'border-zinc-800 bg-obsidian text-zinc-500 hover:border-zinc-600 hover:text-white'
-                      }"
-                    >
-                      <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                      </svg>
-                    </button>
-                  </div>
-
-                  <!-- Venue & Subgenres -->
-                  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3">
-                    <div class="flex items-center gap-1.5 text-xs text-zinc-300">
-                      <svg class="h-3.5 w-3.5 text-crimson" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        <circle cx="12" cy="10" r="3"></circle>
-                      </svg>
-                      <span class="font-semibold">${show.venue}</span>
-                      <span class="text-zinc-500">· ${show.city}, ${show.country}</span>
-                      <span class="ml-1 font-mono text-[10px] text-zinc-500">Doors ${show.doors}</span>
-                    </div>
-                  </div>
-
-                  <div class="mt-2.5 flex flex-wrap gap-1.5">
-                    ${show.subgenres.map(g => `
-                      <span class="rounded-md border border-zinc-800 bg-obsidian px-2 py-0.5 font-mono text-[10px] text-zinc-300">${g}</span>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="mt-4 flex items-center justify-between gap-2 pt-1">
-                  <button
-                    data-export-one="${show.id}"
-                    class="export-one-btn inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-ash px-3 py-1.5 font-mono text-[11px] font-semibold text-zinc-200 transition hover:border-zinc-500 hover:text-white"
-                  >
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                      <line x1="16" y1="2" x2="16" y2="6"></line>
-                      <line x1="8" y1="2" x2="8" y2="6"></line>
-                      <line x1="3" y1="10" x2="21" y2="10"></line>
-                    </svg>
-                    Export .ics
-                  </button>
-
-                  <a
-                    href="${show.ticketUrl}"
-                    data-ticket-link="${show.headliner}"
-                    class="ticket-placeholder inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                      show.ticketStatus === 'Sold Out'
-                        ? 'border-zinc-800 bg-zinc-900 text-zinc-500'
-                        : 'border-crimson/50 bg-crimson/15 text-white hover:bg-crimson'
-                    }"
-                  >
-                    ${show.ticketStatus === 'Sold Out' ? 'Waitlist' : 'Tickets'}
-                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                      <polyline points="15 3 21 3 21 9"></polyline>
-                      <line x1="10" y1="14" x2="21" y2="3"></line>
-                    </svg>
-                  </a>
-                </div>
-              </article>
-            `;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    function renderTimelineView(shows) {
-      // Group by Month Year
-      const groups = {};
-      shows.forEach(show => {
-        const key = formatDateParts(show.date).monthYear;
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(show);
-      });
-
-      return `
-        <div class="space-y-8">
-          ${Object.entries(groups).map(([monthYear, items]) => `
-            <section>
-              <div class="mb-3 flex items-center gap-3">
-                <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-crimson">${monthYear}</h2>
-                <div class="h-px flex-1 bg-zinc-800"></div>
-                <span class="font-mono text-[11px] text-zinc-500">${items.length} show${items.length > 1 ? 's' : ''}</span>
-              </div>
-
-              <div class="relative space-y-2.5 border-l border-zinc-800 pl-5 sm:pl-6">
-                ${items.map(show => {
-                  const d = formatDateParts(show.date);
-                  const isSaved = state.savedIds.has(show.id);
-                  const hasAlert = getAlertReasons(show).length > 0;
-                  return `
-                    <div class="relative flex flex-col gap-3 rounded-xl border bg-charcoal p-3.5 transition sm:flex-row sm:items-center sm:justify-between ${
-                      hasAlert ? 'border-amberforge/45' : 'border-zinc-800/90 hover:border-zinc-600'
-                    }">
-                      <span class="absolute -left-[25px] top-5 h-2.5 w-2.5 rounded-full border-2 border-obsidian sm:-left-[29px] ${
-                        hasAlert ? 'bg-amberforge' : show.isNew ? 'bg-crimson' : 'bg-zinc-600'
-                      }"></span>
-
-                      <div class="flex items-start gap-3.5 sm:items-center">
-                        <div class="w-16 shrink-0 font-mono text-xs font-bold text-zinc-300">
-                          ${d.month} ${d.day}
-                        </div>
-                        <div class="min-w-0">
-                          <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="text-sm font-bold text-white">${show.headliner}</span>
-                            ${show.isNew ? '<span class="rounded bg-crimson px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">New</span>' : ''}
-                            ${hasAlert ? '<span class="rounded bg-amberforge/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-amberforge">Alert</span>' : ''}
-                          </div>
-                          <p class="text-xs text-zinc-400">
-                            ${show.venue} · ${show.city} · <span class="text-zinc-500">${show.subgenres.join(', ')}</span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <div class="flex items-center gap-2 sm:shrink-0">
-                        ${ticketBadgeHtml(show.ticketStatus)}
-                        <button
-                          data-export-one="${show.id}"
-                          class="export-one-btn rounded-lg border border-zinc-700 bg-obsidian px-2.5 py-1.5 font-mono text-[10px] font-semibold text-zinc-300 hover:text-white"
-                          title="Export .ics"
-                        >
-                          .ics
-                        </button>
-                        <button
-                          data-toggle-save="${show.id}"
-                          class="save-btn rounded-lg border p-1.5 transition ${
-                            isSaved
-                              ? 'border-crimson/60 bg-crimson/20 text-crimson'
-                              : 'border-zinc-800 bg-obsidian text-zinc-500 hover:text-white'
-                          }"
-                          title="${isSaved ? 'Remove from Watchlist' : 'Save to Watchlist'}"
-                        >
-                          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </section>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function renderAlertsDrawer() {
-      const bandList = document.getElementById('bandAlertsList');
-      bandList.innerHTML = state.alertBands.length
-        ? state.alertBands.map(band => `
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-amberforge/40 bg-amberforge/10 px-3 py-1 text-xs font-semibold text-amberforge">
-              ${band}
-              <button data-remove-band="${band}" class="remove-band-btn text-amberforge/70 hover:text-white">&times;</button>
-            </span>
-          `).join('')
-        : '<p class="text-xs text-zinc-500">No favorite bands added yet.</p>';
-
-      const genreList = document.getElementById('subgenreAlertsList');
-      genreList.innerHTML = SUBGENRES.filter(g => g !== 'All').map(g => {
-        const active = state.alertSubgenres.has(g);
-        return `
-          <button
-            data-toggle-alert-genre="${g}"
-            class="toggle-alert-genre flex items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-              active
-                ? 'border-amberforge/60 bg-amberforge/15 text-amberforge'
-                : 'border-zinc-800 bg-obsidian text-zinc-400 hover:border-zinc-600 hover:text-zinc-200'
-            }"
-          >
-            <span>${g}</span>
-            <span class="font-mono text-[10px]">${active ? 'ON' : 'OFF'}</span>
-          </button>
-        `;
-      }).join('');
-
-      const totalAlerts = state.alertBands.length + state.alertSubgenres.size;
-      document.getElementById('alertsCountBadge').textContent = totalAlerts;
-      document.getElementById('alertsCountBadgeMobile').textContent = totalAlerts;
-    }
-
-    function renderTabsAndViewButtons() {
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === state.tab;
-        btn.className = `tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition sm:flex-none ${
-          active ? 'bg-crimson text-white shadow' : 'text-zinc-400 hover:text-white'
-        }`;
-      });
-
-      document.querySelectorAll('.view-btn').forEach(btn => {
-        const active = btn.dataset.view === state.view;
-        btn.className = `view-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-          active ? 'bg-zinc-700 text-white' : 'text-zinc-400 hover:text-white'
-        }`;
-      });
-
-      document.getElementById('feedTabCount').textContent = SHOWS_DATA.filter(
-        s => state.city === 'All' || s.city === state.city
-      ).length;
-      document.getElementById('savedTabCount').textContent = state.savedIds.size;
-
-      document.getElementById('exportAllSavedBtn').disabled = state.savedIds.size === 0;
+    function formatDate(iso) {
+      const d = new Date(iso + "T12:00:00");
+      return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
     }
 
     function render() {
-      renderCityPills();
-      renderVenueDropdown();
-      renderGenreChips();
-      renderTabsAndViewButtons();
-      renderAlertsDrawer();
+      const q = searchEl.value.trim().toLowerCase();
+      const selectedGenre = genreEl.value;
 
-      const filtered = getFilteredShows();
-      const container = document.getElementById('concertsContainer');
-      const emptyState = document.getElementById('emptyState');
-      const summary = document.getElementById('resultsSummary');
+      const filtered = SHOWS
+        .filter(s => !selectedGenre || s.genre === selectedGenre)
+        .filter(s => {
+          if (!q) return true;
+          const haystack = [s.band, s.venue, s.genre, s.tour, ...(s.tags || [])].join(" ").toLowerCase();
+          return haystack.includes(q);
+        })
+        .sort((a, b) => a.date.localeCompare(b.date));
 
-      const alertMatches = filtered.filter(s => getAlertReasons(s).length > 0).length;
-      summary.textContent = `Showing ${filtered.length} show${filtered.length !== 1 ? 's' : ''} in ${state.city === 'All' ? 'All Cities' : state.city}${alertMatches ? ` · ${alertMatches} alert match${alertMatches !== 1 ? 'es' : ''}` : ''}`;
-
-      if (filtered.length === 0) {
-        container.innerHTML = '';
-        emptyState.classList.remove('hidden');
-      } else {
-        emptyState.classList.add('hidden');
-        container.innerHTML = state.view === 'cards'
-          ? renderCardView(filtered)
-          : renderTimelineView(filtered);
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">No shows match your filter.</div>`;
+        return;
       }
+
+      listEl.innerHTML = filtered.map(s => `
+        <article class="card">
+          <div class="card-top">
+            <div class="band">${s.band}</div>
+            <div class="date">${formatDate(s.date)}</div>
+          </div>
+          <div class="meta">${s.venue} &bull; ${s.city} &bull; Doors ${s.doors} &bull; ${s.ticketStatus}</div>
+          <div class="tour">${s.tour}</div>
+          <div class="notes">${s.notes}</div>
+          <div class="tags">
+            <span class="tag">${s.genre}</span>
+            ${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join("")}
+          </div>
+        </article>
+      `).join("");
     }
 
-    // =========================================================================
-    // EVENTS
-    // =========================================================================
-    document.getElementById('citySelect').addEventListener('change', e => {
-      state.city = e.target.value;
-      state.venue = 'All';
-      render();
-    });
-
-    document.getElementById('venueSelect').addEventListener('change', e => {
-      state.venue = e.target.value;
-      render();
-    });
-
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    searchInput.addEventListener('input', e => {
-      state.search = e.target.value;
-      clearSearchBtn.classList.toggle('hidden', !state.search);
-      render();
-    });
-
-    clearSearchBtn.addEventListener('click', () => {
-      state.search = '';
-      searchInput.value = '';
-      clearSearchBtn.classList.add('hidden');
-      render();
-    });
-
-    document.getElementById('alertsOnlyToggle').addEventListener('change', e => {
-      state.alertsOnly = e.target.checked;
-      render();
-    });
-
-    function resetFilters() {
-      state.genre = 'All';
-      state.venue = 'All';
-      state.search = '';
-      state.alertsOnly = false;
-      searchInput.value = '';
-      clearSearchBtn.classList.add('hidden');
-      document.getElementById('alertsOnlyToggle').checked = false;
-      render();
-    }
-
-    document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
-    document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
-
-    document.getElementById('exportAllSavedBtn').addEventListener('click', () => {
-      const savedShows = SHOWS_DATA.filter(s => state.savedIds.has(s.id));
-      downloadIcs(savedShows, 'metal-radar-saved-shows.ics');
-    });
-
-    // Delegated clicks for dynamic elements
-    document.addEventListener('click', e => {
-      const cityPill = e.target.closest('.city-pill');
-      if (cityPill) {
-        state.city = cityPill.dataset.city;
-        state.venue = 'All';
-        render();
-        return;
-      }
-
-      const genreChip = e.target.closest('.genre-chip');
-      if (genreChip) {
-        state.genre = genreChip.dataset.genre;
-        render();
-        return;
-      }
-
-      const tabBtn = e.target.closest('.tab-btn');
-      if (tabBtn) {
-        state.tab = tabBtn.dataset.tab;
-        render();
-        return;
-      }
-
-      const viewBtn = e.target.closest('.view-btn');
-      if (viewBtn) {
-        state.view = viewBtn.dataset.view;
-        render();
-        return;
-      }
-
-      const saveBtn = e.target.closest('.save-btn');
-      if (saveBtn) {
-        const id = saveBtn.dataset.toggleSave;
-        if (state.savedIds.has(id)) {
-          state.savedIds.delete(id);
-          showToast('Removed from Saved Watchlist');
-        } else {
-          state.savedIds.add(id);
-          showToast('Added to Saved Watchlist');
-        }
-        savePersistedState();
-        render();
-        return;
-      }
-
-      const exportBtn = e.target.closest('.export-one-btn');
-      if (exportBtn) {
-        const show = SHOWS_DATA.find(s => s.id === exportBtn.dataset.exportOne);
-        if (show) {
-          const slug = show.headliner.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-          downloadIcs([show], `${show.date}-${slug}.ics`);
-        }
-        return;
-      }
-
-      const ticketLink = e.target.closest('.ticket-placeholder');
-      if (ticketLink) {
-        e.preventDefault();
-        showToast(`External ticket link placeholder for ${ticketLink.dataset.ticketLink}`);
-        return;
-      }
-
-      const removeBandBtn = e.target.closest('.remove-band-btn');
-      if (removeBandBtn) {
-        const target = removeBandBtn.dataset.removeBand;
-        state.alertBands = state.alertBands.filter(b => b !== target);
-        savePersistedState();
-        render();
-        return;
-      }
-
-      const toggleAlertGenre = e.target.closest('.toggle-alert-genre');
-      if (toggleAlertGenre) {
-        const g = toggleAlertGenre.dataset.toggleAlertGenre;
-        if (state.alertSubgenres.has(g)) state.alertSubgenres.delete(g);
-        else state.alertSubgenres.add(g);
-        savePersistedState();
-        render();
-        return;
-      }
-    });
-
-    // Alerts Drawer Open/Close
-    const alertsModal = document.getElementById('alertsModal');
-    function openAlerts() { alertsModal.classList.remove('hidden'); }
-    function closeAlerts() { alertsModal.classList.add('hidden'); }
-
-    document.getElementById('openAlertsBtn').addEventListener('click', openAlerts);
-    document.getElementById('openAlertsBtnMobile').addEventListener('click', openAlerts);
-    document.getElementById('closeAlertsBtn').addEventListener('click', closeAlerts);
-    document.getElementById('doneAlertsBtn').addEventListener('click', closeAlerts);
-    document.getElementById('alertsBackdrop').addEventListener('click', closeAlerts);
-
-    document.getElementById('addBandForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const input = document.getElementById('newBandInput');
-      const band = input.value.trim();
-      if (!band) return;
-      if (!state.alertBands.some(b => b.toLowerCase() === band.toLowerCase())) {
-        state.alertBands.push(band);
-        savePersistedState();
-        showToast(`Added band alert: ${band}`);
-      }
-      input.value = '';
-      render();
-    });
-
-    // Initial render
+    searchEl.addEventListener("input", render);
+    genreEl.addEventListener("change", render);
     render();
   </script>
 </body>
