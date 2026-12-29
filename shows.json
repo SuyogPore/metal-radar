@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T00:00:00Z",
+  "updated_at": "2026-12-29T19:41:22Z",
   "shows": [
     {
       "id": "van-2027-01-12-wittr",
@@ -12,7 +12,10 @@
       "ticketStatus": "Check Venue",
       "doors": "19:00",
       "notes": "Verify exact date/status on the venue schedule.",
-      "tags": ["Atmospheric", "Doom"]
+      "tags": [
+        "Atmospheric",
+        "Doom"
+      ]
     },
     {
       "id": "van-2027-01-15-3iob",
@@ -25,7 +28,10 @@
       "ticketStatus": "Check Venue",
       "doors": "19:00",
       "notes": "Confirm support lineup and ticket availability.",
-      "tags": ["Power Metal", "Vancouver"]
+      "tags": [
+        "Power Metal",
+        "Vancouver"
+      ]
     },
     {
       "id": "van-2027-02-27-bib",
@@ -38,7 +44,10 @@
       "ticketStatus": "Check Venue",
       "doors": "19:00",
       "notes": "Cross-check door time on the venue listing.",
-      "tags": ["Symphonic", "Tour"]
+      "tags": [
+        "Symphonic",
+        "Tour"
+      ]
     },
     {
       "id": "van-2027-03-13-nervosa",
@@ -51,7 +60,10 @@
       "ticketStatus": "Check Venue",
       "doors": "19:00",
       "notes": "19+ show; bring two pieces of physical ID.",
-      "tags": ["Death Metal", "Club"]
+      "tags": [
+        "Death Metal",
+        "Club"
+      ]
     },
     {
       "id": "van-2027-04-15-meshuggah",
@@ -64,7 +76,10 @@
       "ticketStatus": "Check Venue",
       "doors": "18:30",
       "notes": "Verify final routing and on-sale details.",
-      "tags": ["Thrash Metal", "Death Metal"]
+      "tags": [
+        "Thrash Metal",
+        "Death Metal"
+      ]
     }
   ]
 }
